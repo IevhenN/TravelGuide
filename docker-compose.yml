@@ -1,0 +1,30 @@
+volumes:
+  source_data_db:
+  geo_db:
+
+services:
+  postgree_geo:
+    image: postgres
+    container_name: geo_db
+    restart: always
+    environment:
+      - POSTGRES_USER=${GEO_DB_USER}
+      - POSTGRES_PASSWORD=${GEO_DB_PASSWORD}
+      - POSTGRES_DB=${GEO_DB_NAME}
+    volumes:
+      - geo_db:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5433:5432"
+
+  postgree:
+    image: postgres
+    container_name: source_data_db
+    restart: always
+    environment:
+      - POSTGRES_USER=${SOURCE_DATA_DB_USER}
+      - POSTGRES_PASSWORD=${SOURCE_DATA_DB_PASSWORD}
+      - POSTGRES_DB=${SOURCE_DATA_DB_NAME}
+    volumes:
+      - source_data_db:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"

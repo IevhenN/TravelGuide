@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Карта достопримечательностей</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <style>
+        * {
+          box-sizing: border-box;
+        }
+
+        html, body {
+          margin: 0;
+          padding: 0;
+          font-family: "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+          background-color: #f9f9f9;
+          color: #333;
+        }
+
+        header {
+          display: flex;
+          align-items: center;
+          padding: 12px 24px;
+          background-color: #ffffff;
+          border-bottom: 1px solid #ddd;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+        }
+
+        header img {
+          height: 40px;
+          margin-right: 15px;
+        }
+
+        header h1 {
+          font-size: 20px;
+          margin: 0;
+          color: #222;
+        }
+
+        #container {
+          display: flex;
+          height: calc(100vh - 64px);
+        }
+
+        #sidebar {
+          width: 320px;
+          padding: 20px;
+          background-color: #fff;
+          border-right: 1px solid #e0e0e0;
+          overflow-y: auto;
+          box-shadow: 2px 0 4px rgba(0, 0, 0, 0.02);
+        }
+
+        #map {
+          flex: 1;
+        }
+
+        h3 {
+          margin-top: 0;
+          font-size: 16px;
+          color: #555;
+          border-bottom: 1px solid #ddd;
+          padding-bottom: 6px;
+          margin-bottom: 16px;
+        }
+
+        ul.tree {
+          list-style: none;
+          padding-left: 0;
+          margin: 0;
+        }
+
+        ul.tree li {
+          margin: 6px 0;
+          white-space: nowrap;
+        }
+
+        ul.tree ul {
+          padding-left: 20px;
+          margin-top: 4px;
+        }
+
+        .tree-toggle {
+          cursor: pointer;
+          display: inline-block;
+          width: 20px;
+          text-align: center;
+          color: #888;
+          font-weight: bold;
+          user-select: none;
+        }
+
+        .collapsed > ul {
+          display: none;
+        }
+
+        input[type="checkbox"] {
+          accent-color: #1976d2;
+          transform: scale(1.05);
+          margin-right: 6px;
+        }
+
+        label {
+          cursor: pointer;
+          font-size: 14px;
+          vertical-align: middle;
+        }
+
+        #category-tree {
+          overflow-x: auto;
+          padding-bottom: 10px;
+        }
+
+        /* Скроллбар (если нужен) */
+        #sidebar::-webkit-scrollbar {
+          width: 6px;
+        }
+
+        #sidebar::-webkit-scrollbar-thumb {
+          background-color: rgba(0, 0, 0, 0.1);
+          border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <img src="/images/logo.png" alt="Логотип">
+    <h1>Атлас достопримечательностей</h1>
+</header>
+
+<div id="container">
+    <div id="sidebar">
+        <h3>Типы объектов</h3>
+        <div id="category-tree"></div>
+    </div>
+    <div id="map"></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    let map;
+    let markers = [];
+    // Ключ для хранения состояния развернутых групп в localStorage
+    const EXPANDED_GROUPS_KEY = 'expandedGroups';
+
+    function saveMapPosition() {
+      const center = map.getCenter();
+      const zoom = map.getZoom();
+      localStorage.setItem('mapState', JSON.stringify({
+        lat: center.lat,
+        lon: center.lng,
+        zoom: zoom
+      }));
+    }
+
+    function loadSavedPosition() {
+      const state = localStorage.getItem('mapState');
+      return state ? JSON.parse(state) : null;
+    }
+
+    function initMap(lat, lon, zoom) {
+      map = L.map('map').setView([lat, lon], zoom);
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18
+      }).addTo(map);
+
+      map.on('moveend', () => {
+        saveMapPosition();
+        loadMarkers();
+      });
+
+      loadMarkers();
+    }
+
+    function loadMarkers() {
+      const bounds = map.getBounds();
+
+      const selectedCategoryIds = Array.from(document.querySelectorAll('.category-checkbox:checked'))
+        .map(cb => cb.dataset.id);
+
+      const data = {
+        north: bounds.getNorth(),
+        south: bounds.getSouth(),
+        east: bounds.getEast(),
+        west: bounds.getWest()
+      };
+
+      fetch('/map/places', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      })
+        .then(r => r.json())
+        .then(places => {
+          markers.forEach(m => map.removeLayer(m));
+          markers = [];
+
+          places.forEach(p => {
+            const m = L.marker([p.lat, p.lon]).addTo(map).bindPopup(p.name);
+            markers.push(m);
+          });
+        });
+    }
+
+    // Сохраняет состояние группы в localStorage
+    function saveGroupState(groupId, isExpanded) {
+        let expandedGroups = JSON.parse(localStorage.getItem(EXPANDED_GROUPS_KEY) || '{}');
+        expandedGroups[groupId] = isExpanded;
+        localStorage.setItem(EXPANDED_GROUPS_KEY, JSON.stringify(expandedGroups));
+    }
+
+    // Получает состояние группы из localStorage
+    function getGroupState(groupId) {
+        let expandedGroups = JSON.parse(localStorage.getItem(EXPANDED_GROUPS_KEY) || '{}');
+        return expandedGroups[groupId]; // Вернет true/false или undefined, если нет
+    }
+
+    function buildCategoryTree(container, categories) {
+      const ul = document.createElement('ul');
+      ul.className = 'tree';
+
+      categories.forEach(cat => {
+        const li = document.createElement('li');
+        // Добавляем data-id к li для более легкой идентификации при загрузке состояния
+        li.dataset.id = cat.id; // Добавлено
+
+        const toggle = document.createElement('span');
+        toggle.className = 'tree-toggle';
+
+        // --- Логика восстановления состояния развернутых/свернутых групп ---
+        const isExpandedInitially = getGroupState(cat.id);
+
+        if (cat.children?.length) {
+            // Если состояние сохранено и группа была развернута (true), или нет сохраненного состояния (undefined)
+            // то по умолчанию разворачиваем. Если явно false, то сворачиваем.
+            if (isExpandedInitially === true || isExpandedInitially === undefined) {
+                li.classList.remove('collapsed');
+                toggle.textContent = '-';
+            } else { // isExpandedInitially === false
+                li.classList.add('collapsed');
+                toggle.textContent = '+';
+            }
+        } else {
+            toggle.textContent = ''; // Для листовых элементов
+        }
+        // --- Конец логики восстановления состояния ---
+
+        li.appendChild(toggle);
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.className = 'category-checkbox';
+        checkbox.dataset.id = cat.id;
+        checkbox.id = 'cat-' + cat.id;
+        checkbox.checked = cat.checked || false;
+        checkbox.indeterminate = false;
+
+        const label = document.createElement('label');
+        label.htmlFor = checkbox.id;
+        label.textContent = cat.name;
+
+        toggle.addEventListener('click', () => {
+          if (cat.children?.length) {
+            const isCollapsed = li.classList.toggle('collapsed');
+            toggle.textContent = isCollapsed ? '+' : '-';
+            saveGroupState(cat.id, !isCollapsed); // Сохраняем новое состояние
+          }
+        });
+
+        checkbox.addEventListener('change', (event) => {
+          const currentCheckbox = event.target;
+          const previousCheckedState = !currentCheckbox.checked;
+
+          sendCategorySelection(cat.id, currentCheckbox.checked)
+            .then(() => {
+              // Просто перезагружаем категории, что приведет к перерисовке
+              // и восстановлению состояния благодаря новой логике в buildCategoryTree
+              loadCategories();
+              notifyCategoryChange();
+            })
+            .catch(error => {
+              console.error('Ошибка при изменении категории:', error);
+              currentCheckbox.checked = previousCheckedState;
+              alert('Не удалось обновить категорию. Попробуйте еще раз.');
+            });
+        });
+
+        li.appendChild(checkbox);
+        li.appendChild(label);
+
+        if (cat.children && cat.children.length > 0) {
+          const childUl = document.createElement('ul');
+          buildCategoryTree(childUl, cat.children);
+          li.appendChild(childUl);
+        }
+
+        ul.appendChild(li);
+      });
+
+      container.appendChild(ul);
+    }
+
+    function notifyCategoryChange() {
+      loadMarkers();
+    }
+
+    function sendCategorySelection(id, checked) {
+      return fetch('/map/categories/selection', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: id, checked: checked })
+      }).then(response => {
+        if (!response.ok) {
+          return response.text().then(text => {
+            throw new Error(text || 'Сервер вернул ошибку.');
+          });
+        }
+        return true;
+      });
+    }
+
+    function loadCategories() {
+      fetch('/map/categories')
+        .then(r => r.json())
+        .then(data => {
+          const container = document.getElementById('category-tree');
+          container.innerHTML = '';
+          buildCategoryTree(container, data);
+        })
+        .catch(error => {
+          console.error('Ошибка при загрузке категорий:', error);
+          alert('Не удалось загрузить категории.');
+        });
+    }
+
+    const saved = loadSavedPosition();
+    if (saved) {
+      initMap(saved.lat, saved.lon, saved.zoom);
+    } else {
+      navigator.geolocation.getCurrentPosition(
+        pos => initMap(pos.coords.latitude, pos.coords.longitude, 13),
+        err => initMap(49.9223, 36.1924, 13)
+      );
+    }
+
+    // Загрузка категорий (и их состояний развертывания) при старте
+    loadCategories();
+</script>
+
+</body>
+</html>

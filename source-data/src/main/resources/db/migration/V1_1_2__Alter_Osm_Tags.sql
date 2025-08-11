@@ -1,0 +1,2 @@
+ALTER TABLE osm.tags
+ALTER COLUMN key_tag TYPE VARCHAR(255);
