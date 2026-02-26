@@ -1,6 +1,5 @@
-package com.github.ievhenn.geoservice.entity;
+package com.github.ievhenn.extgeoservice.entity;
 
-import com.github.ievhenn.geoservice.entity.GeoServiceCategoryEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;

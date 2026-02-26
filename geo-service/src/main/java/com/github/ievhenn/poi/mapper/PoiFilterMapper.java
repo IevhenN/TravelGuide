@@ -1,7 +1,7 @@
 package com.github.ievhenn.poi.mapper;
 
-import com.github.ievhenn.geoservice.common.TypePoiRequest;
-import com.github.ievhenn.geoservice.geoapify.dto.GeoapifyPoiRequest;
+import com.github.ievhenn.extgeoservice.common.TypePoiRequest;
+import com.github.ievhenn.extgeoservice.geoapify.dto.GeoapifyPoiRequest;
 import com.github.ievhenn.poi.dto.PoiRequest;
 import com.github.ievhenn.poi.model.PoiFilter;
 

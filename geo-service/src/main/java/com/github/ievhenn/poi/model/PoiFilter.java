@@ -1,7 +1,7 @@
 package com.github.ievhenn.poi.model;
 
 import com.github.ievhenn.category.model.Category;
-import com.github.ievhenn.geoservice.common.TypePoiRequest;
+import com.github.ievhenn.extgeoservice.common.TypePoiRequest;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 

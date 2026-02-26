@@ -1,4 +1,4 @@
-package com.github.ievhenn.geoservice.geoapify.dto.feature;
+package com.github.ievhenn.extgeoservice.geoapify.dto.feature;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;

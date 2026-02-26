@@ -2,8 +2,8 @@ package com.github.ievhenn.poi;
 
 import com.github.ievhenn.category.model.Category;
 import com.github.ievhenn.category.utils.CategoryUtil;
-import com.github.ievhenn.geoservice.common.TypePoiRequest;
-import com.github.ievhenn.geoservice.geoapify.GeoapifyClient;
+import com.github.ievhenn.extgeoservice.common.TypePoiRequest;
+import com.github.ievhenn.extgeoservice.geoapify.GeoapifyClient;
 import com.github.ievhenn.poi.dto.PoiRequest;
 import com.github.ievhenn.poi.dto.PoiResponse;
 import com.github.ievhenn.poi.mapper.PoiMapper;

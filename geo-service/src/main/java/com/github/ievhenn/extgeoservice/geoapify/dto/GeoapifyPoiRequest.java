@@ -1,4 +1,4 @@
-package com.github.ievhenn.geoservice.geoapify.dto;
+package com.github.ievhenn.extgeoservice.geoapify.dto;
 
 import com.github.ievhenn.poi.model.Bbox;
 import lombok.AllArgsConstructor;

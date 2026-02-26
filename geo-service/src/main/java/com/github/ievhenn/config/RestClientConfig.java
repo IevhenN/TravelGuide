@@ -1,8 +1,8 @@
 package com.github.ievhenn.config;
 
-import com.github.ievhenn.geoservice.geoapify.GeoapifyClient;
-import com.github.ievhenn.geoservice.repository.GeoServiceCategoryRepository;
-import com.github.ievhenn.geoservice.repository.GeoServiceRepository;
+import com.github.ievhenn.extgeoservice.geoapify.GeoapifyClient;
+import com.github.ievhenn.extgeoservice.repository.GeoServiceCategoryRepository;
+import com.github.ievhenn.extgeoservice.repository.GeoServiceRepository;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;

@@ -4,27 +4,31 @@ volumes:
 
 services:
   postgree_geo:
-    image: postgres
+    image: postgres:18.2
     container_name: geo_db
     restart: always
     environment:
       - POSTGRES_USER=${GEO_DB_USER}
       - POSTGRES_PASSWORD=${GEO_DB_PASSWORD}
       - POSTGRES_DB=${GEO_DB_NAME}
+      - PGDATA=/var/lib/postgresql/data/pgdata
     volumes:
       - geo_db:/var/lib/postgresql/data
     ports:
       - "127.0.0.1:5433:5432"
+    command: postgres -c timezone=Europe/Kyiv
 
   postgree:
-    image: postgres
+    image: postgres:18.2
     container_name: source_data_db
     restart: always
     environment:
       - POSTGRES_USER=${SOURCE_DATA_DB_USER}
       - POSTGRES_PASSWORD=${SOURCE_DATA_DB_PASSWORD}
       - POSTGRES_DB=${SOURCE_DATA_DB_NAME}
+      - PGDATA=/var/lib/postgresql/data/pgdata
     volumes:
       - source_data_db:/var/lib/postgresql/data
     ports:
       - "127.0.0.1:5432:5432"
+    command: postgres -c timezone=Europe/Kyiv

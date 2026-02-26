@@ -1,4 +1,4 @@
-package com.github.ievhenn.geoservice.entity;
+package com.github.ievhenn.extgeoservice.entity;
 
 import com.github.ievhenn.category.entity.BasicCategoryEntity;
 import jakarta.persistence.*;

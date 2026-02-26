@@ -1,6 +1,6 @@
-package com.github.ievhenn.geoservice.repository;
+package com.github.ievhenn.extgeoservice.repository;
 
-import com.github.ievhenn.geoservice.entity.GeoServiceEntity;
+import com.github.ievhenn.extgeoservice.entity.GeoServiceEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;

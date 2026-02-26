@@ -1,6 +1,6 @@
-package com.github.ievhenn.geoservice.geoapify.dto;
+package com.github.ievhenn.extgeoservice.geoapify.dto;
 
-import com.github.ievhenn.geoservice.geoapify.dto.feature.Feature;
+import com.github.ievhenn.extgeoservice.geoapify.dto.feature.Feature;
 import lombok.Data;
 
 import java.util.List;

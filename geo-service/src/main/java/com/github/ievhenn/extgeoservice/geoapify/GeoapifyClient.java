@@ -1,15 +1,15 @@
-package com.github.ievhenn.geoservice.geoapify;
+package com.github.ievhenn.extgeoservice.geoapify;
 
 import com.github.ievhenn.category.model.Category;
-import com.github.ievhenn.geoservice.PoiClient;
-import com.github.ievhenn.geoservice.common.TypePoiRequest;
-import com.github.ievhenn.geoservice.entity.GeoServiceCategoryEntity;
-import com.github.ievhenn.geoservice.entity.GeoServiceEntity;
-import com.github.ievhenn.geoservice.repository.GeoServiceCategoryRepository;
-import com.github.ievhenn.geoservice.repository.GeoServiceRepository;
+import com.github.ievhenn.extgeoservice.ExtGeoClient;
+import com.github.ievhenn.extgeoservice.common.TypePoiRequest;
+import com.github.ievhenn.extgeoservice.entity.GeoServiceCategoryEntity;
+import com.github.ievhenn.extgeoservice.entity.GeoServiceEntity;
+import com.github.ievhenn.extgeoservice.repository.GeoServiceCategoryRepository;
+import com.github.ievhenn.extgeoservice.repository.GeoServiceRepository;
 import com.github.ievhenn.poi.mapper.PoiMapper;
 import com.github.ievhenn.poi.model.Bbox;
-import com.github.ievhenn.geoservice.geoapify.dto.GeoapifyPoiResponse;
+import com.github.ievhenn.extgeoservice.geoapify.dto.GeoapifyPoiResponse;
 import com.github.ievhenn.poi.model.Poi;
 import com.github.ievhenn.poi.model.PoiFilter;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +21,7 @@ import java.util.Locale;
 import java.util.Optional;
 
 @RequiredArgsConstructor
-public class GeoapifyClient implements PoiClient {
+public class GeoapifyClient implements ExtGeoClient {
 
     private final String apiKey;
     private final RestClient restClient;

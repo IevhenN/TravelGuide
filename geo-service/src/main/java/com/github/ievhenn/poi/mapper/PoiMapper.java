@@ -1,6 +1,6 @@
 package com.github.ievhenn.poi.mapper;
 
-import com.github.ievhenn.geoservice.geoapify.dto.feature.Feature;
+import com.github.ievhenn.extgeoservice.geoapify.dto.feature.Feature;
 import com.github.ievhenn.poi.dto.PoiResponse;
 import com.github.ievhenn.poi.model.Poi;
 
